@@ -1,4 +1,4 @@
-"""Wizard question rendering and draft-vs-applied controls."""
+"""Wizard question rendering matching Roshni-Guide-main look and feel."""
 from __future__ import annotations
 
 from typing import Any
@@ -6,6 +6,39 @@ from typing import Any
 import streamlit as st
 
 from technical.quiz_inputs import QUESTION_META
+
+
+def render_brand_header(tag: str = "KARACHI · K-ELECTRIC") -> None:
+    st.markdown(
+        f"""
+        <div class="brand-row">
+          <div class="brand-mark">☀️</div>
+          <div>
+            <div class="brand-name">Karachi Roshni Guide</div>
+            <div class="brand-subtitle">Household solar &amp; backup decision support</div>
+          </div>
+          <div class="brand-spacer"></div>
+          <div class="brand-tag">{tag}</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def render_progress(index: int, total: int) -> None:
+    pct = int(((index + 1) / max(1, total)) * 100)
+    st.markdown(
+        f"""
+        <div class="progress-meta">
+          <span>STEP {index + 1} OF {total}</span>
+          <span>{pct}%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" style="width:{pct}%;"></div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
 
 def render_question_control(question_id: str, current: dict[str, Any]) -> dict[str, Any]:
@@ -36,7 +69,7 @@ def render_question_control(question_id: str, current: dict[str, Any]) -> dict[s
         )
         changes["roof_suitable"] = val.startswith("Yes")
     elif question_id == "monthly_units":
-        changes["monthly_units"] = st.number_input(
+        val = st.number_input(
             "Monthly units (kWh)",
             min_value=0,
             max_value=10000,
@@ -44,14 +77,18 @@ def render_question_control(question_id: str, current: dict[str, Any]) -> dict[s
             step=10,
             key="q_units",
         )
+        st.markdown(f'<div class="range-value">{val} <span>kWh / month</span></div>', unsafe_allow_html=True)
+        changes["monthly_units"] = val
     elif question_id == "outage_hours":
-        changes["outage_hours"] = st.slider(
+        val = st.slider(
             "Worst-case outage duration (hours)",
             min_value=0,
             max_value=24,
             value=int(current.get("outage_hours") or 0),
             key="q_outage",
         )
+        st.markdown(f'<div class="range-value">{val} <span>hours / day</span></div>', unsafe_allow_html=True)
+        changes["outage_hours"] = val
     elif question_id == "night_outage":
         changes["night_outage"] = st.checkbox(
             "Outages occur in the evening or at night",
@@ -72,13 +109,27 @@ def render_wizard_step(steps: list[str], current: dict[str, Any]) -> dict[str, A
     qid = steps[idx]
     title, subtitle, num = QUESTION_META[qid]
 
-    st.progress((idx + 1) / len(steps), text=f"Question {num} ({idx + 1} of {len(steps)})")
-    st.header(title)
-    st.caption(subtitle)
+    render_brand_header()
+    render_progress(idx, len(steps))
 
+    st.markdown(
+        f"""
+        <div class="question-panel">
+          <div class="question-number">QUESTION {num}</div>
+          <h1>{title}</h1>
+          <p>{subtitle}</p>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    st.markdown('<div class="answer-panel">', unsafe_allow_html=True)
     changes = render_question_control(qid, current)
+    st.markdown("</div>", unsafe_allow_html=True)
+
     merged = {**current, **changes}
 
+    st.markdown('<div class="wizard-controls">', unsafe_allow_html=True)
     col_back, col_next = st.columns([1, 1.5])
     with col_back:
         if idx > 0 and st.button("Back", use_container_width=True):
@@ -90,4 +141,10 @@ def render_wizard_step(steps: list[str], current: dict[str, Any]) -> dict[str, A
             st.session_state.quiz_answers = merged
             st.session_state.question_index = idx + 1
             st.rerun()
+    st.markdown("</div>", unsafe_allow_html=True)
+
+    st.markdown(
+        '<div class="privacy-note">A few quick questions · You can go back and change any answer</div>',
+        unsafe_allow_html=True,
+    )
     return None
