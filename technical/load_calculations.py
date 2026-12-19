@@ -69,7 +69,11 @@ def aggregate_critical_load(
         if not appliance.mandatory:
             continue
         coincidence = min(1.0, max(0.0, appliance.simultaneous_use_percent / 100.0))
-        running = max(0, int(appliance.quantity)) * max(0.0, float(appliance.running_watts)) * coincidence
+        running = (
+            max(0, int(appliance.quantity))
+            * max(0.0, float(appliance.running_watts))
+            * coincidence
+        )
         continuous_watts += running
         incremental_surge = max(0.0, float(appliance.surge_watts) - float(appliance.running_watts))
         largest_incremental_surge = max(largest_incremental_surge, incremental_surge)
