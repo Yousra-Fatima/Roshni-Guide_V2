@@ -35,9 +35,7 @@ def evaluate_household_pathway(answers: dict[str, Any]) -> DecisionOutput:
             why_this_path=[
                 "Version 1 focuses on household decision support rather than business demand/PF billing."
             ],
-            counterfactuals=[
-                "Select Home / Apartment to run the v1 household decision guide."
-            ],
+            counterfactuals=["Select Home / Apartment to run the v1 household decision guide."],
             warnings=[
                 "Do not apply household sizing or slab assumptions to commercial or industrial connections."
             ],
@@ -60,7 +58,11 @@ def evaluate_household_pathway(answers: dict[str, Any]) -> DecisionOutput:
     daily_kwh = round(average_daily_kwh(units), 2)
     pv_kw = preliminary_pv_kw(daily_kwh) if roof_ok else 0.0
     essential_kw = 0.45 if wants_backup else 0.0
-    battery_kwh = nominal_battery_kwh(essential_kw, outage_hours if night_outage else min(outage_hours, 2.0)) if wants_backup else 0.0
+    battery_kwh = (
+        nominal_battery_kwh(essential_kw, outage_hours if night_outage else min(outage_hours, 2.0))
+        if wants_backup
+        else 0.0
+    )
 
     confidence = "Low (Missing Inputs)" if missing else "Indicative"
     why: list[str] = []
@@ -76,7 +78,9 @@ def evaluate_household_pathway(answers: dict[str, Any]) -> DecisionOutput:
 
     units_val = float(units or 0)
     if not bool(answers.get("is_ke_consumer", True)):
-        warnings.append("Non-KE utility selected: tariff notes use K-Electric assumptions and need local verification.")
+        warnings.append(
+            "Non-KE utility selected: tariff notes use K-Electric assumptions and need local verification."
+        )
 
     if not roof_ok:
         pathway = "Efficiency First"
@@ -84,19 +88,25 @@ def evaluate_household_pathway(answers: dict[str, Any]) -> DecisionOutput:
         why.append("Roof access, permission, or shading is not suitable for a default rooftop PV plan.")
         counterfactuals.append("Written roof permission and an unshaded area would unlock a solar check.")
         if wants_backup:
-            counterfactuals.append("If outages persist, review compact or apartment-approved backup with an electrician.")
+            counterfactuals.append(
+                "If outages persist, review compact or apartment-approved backup with an electrician."
+            )
     elif units_val < 220 and not wants_backup:
         pathway = "Efficiency First"
         headline = "Efficiency first — solar is optional at your current usage"
         why.append("Low/moderate consumption and no backup requirement keep upfront solar economics weak.")
-        counterfactuals.append("Sustained higher usage or adding major cooling/daytime loads could shift to Solar Assessment.")
+        counterfactuals.append(
+            "Sustained higher usage or adding major cooling/daytime loads could shift to Solar Assessment."
+        )
     elif wants_backup and (night_outage or outage_hours >= 3):
         pathway = "Solar + Battery Review"
         headline = "Assess hybrid solar + battery backup"
         why.append("Roof appears usable and you need continuity during evening/night or multi-hour outages.")
         why.append("Grid-tied solar alone does not generate power at night.")
         counterfactuals.append("Dropping night-backup needs would shift this to a grid-tied Solar Assessment.")
-        warnings.append("Conventional grid-tied inverters shut down during outages unless designed for backup.")
+        warnings.append(
+            "Conventional grid-tied inverters shut down during outages unless designed for backup."
+        )
         verify_next.append("Essential load surge/continuous kW, usable battery kWh, and at least 3 itemized quotes.")
     else:
         pathway = "Solar Assessment"
