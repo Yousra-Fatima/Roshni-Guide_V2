@@ -27,11 +27,18 @@ def nominal_battery_kwh(
 
     if any(v is not None for v in (reserve_percent, minimum_soc_percent, expected_soc_percent)):
         floor_from_dod = 100.0 - min(100.0, max(0.0, float(usable_dod) * 100.0))
-        min_soc = max(0.0, min(100.0, floor_from_dod if minimum_soc_percent is None else max(floor_from_dod, float(minimum_soc_percent))))
+        min_soc = max(
+            0.0,
+            min(
+                100.0,
+                floor_from_dod
+                if minimum_soc_percent is None
+                else max(floor_from_dod, float(minimum_soc_percent)),
+            ),
+        )
         res_soc = min(100.0, max(min_soc, float(reserve_percent) if reserve_percent is not None else min_soc))
         exp_soc = min(100.0, max(min_soc, float(expected_soc_percent) if expected_soc_percent is not None else 100.0))
         outage_fraction = max(0.01, (exp_soc - min_soc) / 100.0)
-        # Ensure reserve split is bounded cleanly even if reserve > expected
         _ = res_soc
         denom = max(0.01, outage_fraction * eff * temp_factor)
         return round((float(critical_load_kw) * float(backup_hours)) / denom, 2)
