@@ -28,8 +28,6 @@ price_cfg = load_json(PRICES_PATH)
 current = answers()
 steps = visible_questions(current)
 
-st.title("Karachi Roshni Guide")
-
 if st.session_state.question_index >= len(steps):
     if st.session_state.last_decision is None or st.session_state.committed_sig is None:
         decision = evaluate_household_pathway(current)
@@ -41,11 +39,29 @@ if st.session_state.question_index >= len(steps):
     stale = is_result_stale(current)
     capex = estimate_capex_pkr(decision.indicative_pv_kw, decision.indicative_battery_kwh, price_cfg)
     badges = [
-        format_metric_badge("Daily usage", decision.daily_kwh, "kWh/day", is_missing="monthly_units" in decision.missing_inputs, source_date=tariff_cfg.get("as_of_date")),
+        format_metric_badge(
+            "Daily usage",
+            decision.daily_kwh,
+            "kWh/day",
+            is_missing="monthly_units" in decision.missing_inputs,
+            source_date=tariff_cfg.get("as_of_date"),
+        ),
         format_metric_badge("Indicative PV", decision.indicative_pv_kw, "kW", source_date=price_cfg.get("as_of_date")),
-        format_metric_badge("Indicative CAPEX", capex, "PKR", is_quote=bool(price_cfg.get("is_verified_quote")), source_date=price_cfg.get("as_of_date")),
+        format_metric_badge(
+            "Indicative CAPEX",
+            capex,
+            "PKR",
+            is_quote=bool(price_cfg.get("is_verified_quote")),
+            source_date=price_cfg.get("as_of_date"),
+        ),
     ]
-    render_results(decision, badges, is_stale_draft=stale, language=current.get("language", "English"), on_restart=start_fresh)
+    render_results(
+        decision,
+        badges,
+        is_stale_draft=stale,
+        language=current.get("language", "English"),
+        on_restart=start_fresh,
+    )
 else:
     render_wizard_step(steps, current)
 
