@@ -1,0 +1,4 @@
+# Runtime dependencies, pinned to the versions the test-suite passes on.
+# Upgrade deliberately: change the pin, run `pytest`, then push.
+streamlit==1.68.0
+groq==1.7.0
